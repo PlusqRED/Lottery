@@ -24,28 +24,28 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
   const _totalInitSupply = parseEther("10000");
 
   let _lengthLottery = new BN("14400"); // 4h
-  let _priceTicketInCake = parseEther("0.5");
+  let _priceTicketInUsdt = parseEther("0.5");
   let _discountDivisor = "2000";
 
   let _rewardsBreakdown = ["200", "300", "500", "1500", "2500", "5000"];
   let _treasuryFee = "2000";
 
   // Contracts
-  let lottery, mockCake, randomNumberGenerator;
+  let lottery, mockUsdt, randomNumberGenerator;
 
   // Generic variables
   let result: any;
   let endTime;
 
   before(async () => {
-    // Deploy MockCake
-    mockCake = await MockERC20.new("Mock CAKE", "CAKE", _totalInitSupply);
+    // Deploy MockUsdt
+    mockUsdt = await MockERC20.new("Mock USDT", "USDT", _totalInitSupply);
 
     // Deploy MockRandomNumberGenerator
     randomNumberGenerator = await MockRandomNumberGenerator.new({ from: alice });
 
     // Deploy PancakeSwapLottery
-    lottery = await PancakeSwapLottery.new(mockCake.address, randomNumberGenerator.address, { from: alice });
+    lottery = await PancakeSwapLottery.new(mockUsdt.address, randomNumberGenerator.address, { from: alice });
 
     await randomNumberGenerator.setLotteryAddress(lottery.address, { from: alice });
   });
@@ -60,10 +60,10 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
       });
     });
 
-    it("Users mint and approve CAKE to be used in the lottery", async () => {
+    it("Users mint and approve USDT to be used in the lottery", async () => {
       for (let thisUser of [alice, bob, carol, david, erin, injector]) {
-        await mockCake.mintTokens(parseEther("100000"), { from: thisUser });
-        await mockCake.approve(lottery.address, parseEther("100000"), {
+        await mockUsdt.mintTokens(parseEther("100000"), { from: thisUser });
+        await mockUsdt.approve(lottery.address, parseEther("100000"), {
           from: thisUser,
         });
       }
@@ -74,7 +74,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
       result = await lottery.startLottery(
         endTime,
-        _priceTicketInCake,
+        _priceTicketInUsdt,
         _discountDivisor,
         _rewardsBreakdown,
         _treasuryFee,
@@ -85,7 +85,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         lotteryId: "1",
         startTime: (await time.latest()).toString(),
         endTime: endTime.toString(),
-        priceTicketInCake: _priceTicketInCake.toString(),
+        priceTicketInUsdt: _priceTicketInUsdt.toString(),
         firstTicketId: "0",
         injectedAmount: "0",
       });
@@ -211,7 +211,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: bob,
         to: lottery.address,
         value: parseEther("47.525").toString(),
@@ -246,7 +246,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: carol,
         to: lottery.address,
         value: parseEther("0.5").toString(),
@@ -278,7 +278,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: david,
         to: lottery.address,
         value: parseEther("4.9775").toString(),
@@ -287,7 +287,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
       assert.equal(expectedPricePerBatch.toString(), parseEther("4.9775").toString());
     });
 
-    it("Owner does 10k CAKE injection", async () => {
+    it("Owner does 10k USDT injection", async () => {
       result = await lottery.injectFunds("1", parseEther("10000"), { from: alice });
       expectEvent(result, "LotteryInjection", { lotteryId: "1", injectedAmount: parseEther("10000").toString() });
 
@@ -297,7 +297,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: alice,
         to: lottery.address,
         value: parseEther("10000").toString(),
@@ -330,7 +330,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         countWinningTickets: "11",
       });
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: lottery.address,
         to: treasury,
         value: parseEther("2010.6005").toString(),
@@ -344,8 +344,8 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
     });
 
     it("David claims the jackpot", async () => {
-      // 10,000 + 47.525 + 0.5 + 4.9775 = 10053.0025 CAKE collected
-      // 10053.0025 * (1-0.20) * 0.5 = 4021.201 CAKE
+      // 10,000 + 47.525 + 0.5 + 4.9775 = 10053.0025 USDT collected
+      // 10053.0025 * (1-0.20) * 0.5 = 4021.201 USDT
 
       result = await lottery.claimTickets("1", ["110"], ["5"], { from: david });
 
@@ -362,7 +362,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: lottery.address,
         to: david,
         value: parseEther("4021.201").toString(),
@@ -373,9 +373,9 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
     });
 
     it("Bob claims 10 winning tickets he bought", async () => {
-      // 10,000 + 47.525 + 0.5 + 4.9775 = 10053.0025 CAKE collected
-      // 10053.0025 * (1-0.20) * 0.02 = 160.84804 CAKE
-      // 10053.0025 * (1-0.20) * 0.03 = 241.27206 CAKE
+      // 10,000 + 47.525 + 0.5 + 4.9775 = 10053.0025 USDT collected
+      // 10053.0025 * (1-0.20) * 0.02 = 160.84804 USDT
+      // 10053.0025 * (1-0.20) * 0.03 = 241.27206 USDT
       // SUM (approximate) = 402.1201
 
       result = await lottery.claimTickets(
@@ -398,7 +398,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         )})`
       );
 
-      expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+      expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
         from: lottery.address,
         to: bob,
         value: parseEther("402.120099999999999996").toString(),
@@ -454,7 +454,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         let endTimeTarget = new BN(await time.latest()).add(_lengthLottery).sub(new BN("10"));
 
         await expectRevert(
-          lottery.startLottery(endTimeTarget, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTimeTarget, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Lottery length outside of range"
@@ -465,7 +465,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         endTimeTarget = new BN(await time.latest()).add(_lengthLottery).add(new BN("100"));
 
         await expectRevert(
-          lottery.startLottery(endTimeTarget, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTimeTarget, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Lottery length outside of range"
@@ -483,7 +483,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         _discountDivisor = new BN(await lottery.MIN_DISCOUNT_DIVISOR()).sub(new BN("1"));
 
         await expectRevert(
-          lottery.startLottery(endTime, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Discount divisor too low"
@@ -498,7 +498,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         _treasuryFee = new BN(await lottery.MAX_TREASURY_FEE()).add(new BN("1"));
 
         await expectRevert(
-          lottery.startLottery(endTime, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Treasury fee too high"
@@ -509,19 +509,19 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
       });
 
       it("Operator cannot start lottery if ticket price too low or too high", async () => {
-        let newPriceTicketInCake = parseEther("0.0049999999");
+        let newPriceTicketInUsdt = parseEther("0.0049999999");
 
         await expectRevert(
-          lottery.startLottery(endTime, newPriceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, newPriceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Outside of limits"
         );
 
-        newPriceTicketInCake = parseEther("0.0049999999");
+        newPriceTicketInUsdt = parseEther("0.0049999999");
 
         await expectRevert(
-          lottery.startLottery(endTime, newPriceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, newPriceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Outside of limits"
@@ -534,7 +534,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         _rewardsBreakdown = ["0", "300", "500", "1500", "2500", "5000"]; // less than 10,000
 
         await expectRevert(
-          lottery.startLottery(endTime, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Rewards must equal 10000"
@@ -543,7 +543,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         _rewardsBreakdown = ["10000", "300", "500", "1500", "2500", "5000"]; // less than 10,000
 
         await expectRevert(
-          lottery.startLottery(endTime, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(endTime, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Rewards must equal 10000"
@@ -562,7 +562,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
         result = await lottery.startLottery(
           endTime,
-          _priceTicketInCake,
+          _priceTicketInUsdt,
           _discountDivisor,
           _rewardsBreakdown,
           _treasuryFee,
@@ -573,7 +573,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
           lotteryId: "2",
           startTime: (await time.latest()).toString(),
           endTime: endTime.toString(),
-          priceTicketInCake: _priceTicketInCake.toString(),
+          priceTicketInUsdt: _priceTicketInUsdt.toString(),
           firstTicketId: "111",
           injectedAmount: parseEther("3619.0809").toString(),
         });
@@ -592,7 +592,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
       it("Operator cannot start a second lottery", async () => {
         await expectRevert(
-          lottery.startLottery(_lengthLottery, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(_lengthLottery, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: operator,
           }),
           "Not time to start lottery"
@@ -678,7 +678,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
           countWinningTickets: "0",
         });
 
-        expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+        expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
           from: lottery.address,
           to: treasury,
           value: parseEther("3620.0804").toString(),
@@ -702,7 +702,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
         result = await lottery.startLottery(
           endTime,
-          _priceTicketInCake,
+          _priceTicketInUsdt,
           _discountDivisor,
           _rewardsBreakdown,
           _treasuryFee,
@@ -713,7 +713,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
           lotteryId: "3",
           startTime: (await time.latest()).toString(),
           endTime: endTime.toString(),
-          priceTicketInCake: _priceTicketInCake.toString(),
+          priceTicketInUsdt: _priceTicketInUsdt.toString(),
           firstTicketId: "113",
           injectedAmount: "0",
         });
@@ -750,7 +750,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
         result = await lottery.startLottery(
           endTime,
-          _priceTicketInCake,
+          _priceTicketInUsdt,
           _discountDivisor,
           newRewardsBreakdown,
           _treasuryFee,
@@ -761,7 +761,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
           lotteryId: "4",
           startTime: (await time.latest()).toString(),
           endTime: endTime.toString(),
-          priceTicketInCake: _priceTicketInCake.toString(),
+          priceTicketInUsdt: _priceTicketInUsdt.toString(),
           firstTicketId: "113",
           injectedAmount: "0",
         });
@@ -770,10 +770,10 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
 
         const _ticketsBought = ["1111118", "1222288", "1333888", "1448888", "1588888", "1888888"];
 
-        // Total cost: 2.9925 CAKE
+        // Total cost: 2.9925 USDT
         result = await lottery.buyTickets("4", _ticketsBought, { from: carol });
 
-        expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+        expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
           from: carol,
           to: lottery.address,
           value: parseEther("2.9925").toString(),
@@ -790,8 +790,8 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         // 6 winning tickets
         result = await lottery.drawFinalNumberAndMakeLotteryClaimable("4", true, { from: operator });
 
-        // 20% * 1002.9925 = 200.5985 CAKE
-        expectEvent.inTransaction(result.receipt.transactionHash, mockCake, "Transfer", {
+        // 20% * 1002.9925 = 200.5985 USDT
+        expectEvent.inTransaction(result.receipt.transactionHash, mockUsdt, "Transfer", {
           from: lottery.address,
           to: treasury,
           value: parseEther("200.5985").toString(),
@@ -805,7 +805,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
       });
 
       it("User claims first ticket", async () => {
-        // 802.394 CAKE to collect
+        // 802.394 USDT to collect
         // Rewards: ["1000", "0", "1500", "2500", "0", "5000"];
         // 2 tickets with 1 matching --> 10% * 802.394 --> 80.2394 total --> 40.1197/ticket
         // 1 ticket with 3 matching --> 15% * 802.394 --> 120.3591 total --> 120.3591/ticket
@@ -859,7 +859,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
     });
 
     describe("Role exceptions", async () => {
-      it("Owner can recover funds only if not CAKE token", async () => {
+      it("Owner can recover funds only if not USDT token", async () => {
         // Deploy Random Token
         const randomToken = await MockERC20.new("Random Token", "RT", parseEther("100"), {
           from: alice,
@@ -873,14 +873,14 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         expectEvent(result, "AdminTokenRecovery", { token: randomToken.address, amount: parseEther("1").toString() });
 
         await expectRevert(
-          lottery.recoverWrongTokens(mockCake.address, parseEther("1"), { from: alice }),
-          "Cannot be CAKE token"
+          lottery.recoverWrongTokens(mockUsdt.address, parseEther("1"), { from: alice }),
+          "Cannot be USDT token"
         );
       });
 
       it("Only operator can call operator functions", async () => {
         await expectRevert(
-          lottery.startLottery(_lengthLottery, _priceTicketInCake, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
+          lottery.startLottery(_lengthLottery, _priceTicketInUsdt, _discountDivisor, _rewardsBreakdown, _treasuryFee, {
             from: alice,
           }),
           "Not operator"
@@ -904,7 +904,7 @@ contract("Lottery V2", ([alice, bob, carol, david, erin, operator, treasury, inj
         );
 
         await expectRevert(
-          lottery.recoverWrongTokens(mockCake.address, parseEther("10"), { from: operator }),
+          lottery.recoverWrongTokens(mockUsdt.address, parseEther("10"), { from: operator }),
           "Ownable: caller is not the owner"
         );
 

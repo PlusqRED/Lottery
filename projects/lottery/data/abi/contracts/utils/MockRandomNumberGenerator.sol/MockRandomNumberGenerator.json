@@ -31,6 +31,19 @@
     "type": "function"
   },
   {
+    "inputs": [],
+    "name": "cryptoLottery",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -84,19 +97,6 @@
   },
   {
     "inputs": [],
-    "name": "pancakeSwapLottery",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
     "name": "randomResult",
     "outputs": [
       {
@@ -119,7 +119,7 @@
     "inputs": [
       {
         "internalType": "address",
-        "name": "_pancakeSwapLottery",
+        "name": "_cryptoLottery",
         "type": "address"
       }
     ],

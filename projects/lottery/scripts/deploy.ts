@@ -4,7 +4,7 @@ import config from "../config";
 const currentNetwork = network.name;
 
 const main = async (withVRFOnTestnet: boolean = true) => {
-  const PancakeSwapLottery = await ethers.getContractFactory("PancakeSwapLottery");
+  const CryptoLottery = await ethers.getContractFactory("CryptoLottery");
 
   if (currentNetwork == "testnet") {
     let randomNumberGenerator;
@@ -35,16 +35,16 @@ const main = async (withVRFOnTestnet: boolean = true) => {
       console.log("RandomNumberGenerator deployed to:", randomNumberGenerator.address);
     }
 
-    const pancakeSwapLottery = await PancakeSwapLottery.deploy(
+    const cryptoLottery = await CryptoLottery.deploy(
       config.CakeToken[currentNetwork],
       randomNumberGenerator.address
     );
 
-    await pancakeSwapLottery.deployed();
-    console.log("PancakeSwapLottery deployed to:", pancakeSwapLottery.address);
+    await cryptoLottery.deployed();
+    console.log("CryptoLottery deployed to:", cryptoLottery.address);
 
     // Set lottery address
-    await randomNumberGenerator.setLotteryAddress(pancakeSwapLottery.address);
+    await randomNumberGenerator.setLotteryAddress(cryptoLottery.address);
   } else if (currentNetwork == "mainnet") {
     const RandomNumberGenerator = await ethers.getContractFactory("RandomNumberGenerator");
     const randomNumberGenerator = await RandomNumberGenerator.deploy(
@@ -61,19 +61,19 @@ const main = async (withVRFOnTestnet: boolean = true) => {
     // Set key hash
     await randomNumberGenerator.setKeyHash(config.KeyHash[currentNetwork]);
 
-    const pancakeSwapLottery = await PancakeSwapLottery.deploy(
+    const cryptoLottery = await CryptoLottery.deploy(
       config.CakeToken[currentNetwork],
       randomNumberGenerator.address
     );
 
-    await pancakeSwapLottery.deployed();
-    console.log("PancakeSwapLottery deployed to:", pancakeSwapLottery.address);
+    await cryptoLottery.deployed();
+    console.log("CryptoLottery deployed to:", cryptoLottery.address);
 
     // Set lottery address
-    await randomNumberGenerator.setLotteryAddress(pancakeSwapLottery.address);
+    await randomNumberGenerator.setLotteryAddress(cryptoLottery.address);
 
     // Set operator & treasury adresses
-    await pancakeSwapLottery.setOperatorAndTreasuryAndInjectorAddresses(
+    await cryptoLottery.setOperatorAndTreasuryAndInjectorAddresses(
       config.OperatorAddress[currentNetwork],
       config.TreasuryAddress[currentNetwork],
       config.InjectorAddress[currentNetwork]

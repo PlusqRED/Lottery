@@ -19,6 +19,18 @@ const bscMainnet: NetworkUserConfig = {
   accounts: [process.env.KEY_MAINNET!],
 };
 
+const arbitrum: NetworkUserConfig = {
+  url: "https://arb1.arbitrum.io/rpc",
+  chainId: 42161,
+  accounts: [process.env.KEY_ARBITRUM!],
+};
+
+const arbitrumTestnet: NetworkUserConfig = {
+  url: "https://goerli-rollup.arbitrum.io/rpc",
+  chainId: 421613,
+  accounts: [process.env.KEY_ARBITRUM_TESTNET!],
+};
+
 const config: HardhatUserConfig = {
   defaultNetwork: "hardhat",
   networks: {
@@ -28,6 +40,8 @@ const config: HardhatUserConfig = {
     },
     // testnet: bscTestnet,
     // mainnet: bscMainnet,
+    // arbitrum: arbitrum,
+    // arbitrumTestnet: arbitrumTestnet,
   },
   solidity: {
     version: "0.8.4",

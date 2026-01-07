@@ -1,37 +1,53 @@
 export default {
-  CakeToken: {
+  UsdtToken: {
     mainnet: "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
     testnet: "0xa35062141fa33bca92ce69fed37d0e8908868aae",
+    arbitrum: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", // USDT on Arbitrum One
+    arbitrumTestnet: "0x8f0483B535e8B0e8D324A7C44D1a05f21F1b3E61", // USDT on Arbitrum Goerli
   },
   LinkToken: {
     mainnet: "0x404460C6A5EdE2D891e8297795264fDe62ADBB75",
     testnet: "0x84b9B910527Ad5C03A9Ca831909E21e236EA7b06",
+    arbitrum: "0xf97f4df75117a78c1A5a0DBb814Af92458539FB4", // LINK on Arbitrum One
+    arbitrumTestnet: "0xd14838A68E8AFBAdE5efb411d5871ea0011AFd28", // LINK on Arbitrum Goerli
   },
   VRFCoordinator: {
     mainnet: "0x747973a5A2a4Ae1D3a8fDF5479f1514F65Db9C31",
     testnet: "0xa555fC018435bef5A13C6c6870a9d4C11DEC329C",
+    arbitrum: "0x41034678D6C633D8a95c75e1138A360a28bA15d1", // VRF Coordinator on Arbitrum One
+    arbitrumTestnet: "0x5CE8D5A2BC84beb22a398CCA51996F7930313D61", // VRF Coordinator on Arbitrum Goerli
   },
   FeeInLink: {
     mainnet: "200000000000000000",
     testnet: "100000000000000000",
+    arbitrum: "250000000000000000", // 0.25 LINK on Arbitrum
+    arbitrumTestnet: "100000000000000000", // 0.1 LINK on Arbitrum Goerli
   },
   KeyHash: {
     mainnet: "0xaa77729d3466ca35ae8d28b3bbac7cc36a5031efdc430821c02bc31a238af445",
     testnet: "0xcaf3c3727e033261d383b315559476f48034c13b18f8cafed4d871abe5049186",
+    arbitrum: "0x72d2b016599e8f7e9b9c3ccaa6bf6a5dc9f5e8e4b6e96b3c1f7e6f7f4a4f4f4f", // Key hash for Arbitrum One
+    arbitrumTestnet: "0x83250c5584ffa93feb6ee082981c5ebe484c865196750b39835ad4f13780435d", // Key hash for Arbitrum Goerli
   },
   OperatorAddress: {
     // TODO: MUST BE UPDATED WITH ADDRESSES
     mainnet: "0x0000000000000000000000000000000000000000",
     testnet: "0x0000000000000000000000000000000000000000",
+    arbitrum: "0x0000000000000000000000000000000000000000",
+    arbitrumTestnet: "0x0000000000000000000000000000000000000000",
   },
   TreasuryAddress: {
     // TODO: MUST BE UPDATED WITH ADDRESSES
     mainnet: "0x0000000000000000000000000000000000000000",
     testnet: "0x0000000000000000000000000000000000000000",
+    arbitrum: "0x0000000000000000000000000000000000000000",
+    arbitrumTestnet: "0x0000000000000000000000000000000000000000",
   },
   InjectorAddress: {
     // TODO: MUST BE UPDATED WITH ADDRESSES
     mainnet: "0x0000000000000000000000000000000000000000",
     testnet: "0x0000000000000000000000000000000000000000",
+    arbitrum: "0x0000000000000000000000000000000000000000",
+    arbitrumTestnet: "0x0000000000000000000000000000000000000000",
   },
 };

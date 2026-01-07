@@ -98,7 +98,7 @@
       },
       {
         "internalType": "uint256",
-        "name": "_priceTicketInCake",
+        "name": "_priceTicketInUsdt",
         "type": "uint256"
       },
       {
